@@ -18,16 +18,38 @@ function showResult(status, payload, ok, extra = "") {
 }
 
 getButton.addEventListener("click", async () => {
-  // TODO 1: выполните fetch(endpoint.value) и получите объект Response.
-  // TODO 2: проверьте response.ok, status и redirected.
-  // TODO 3: для 204 не вызывайте response.json(); для остальных прочитайте JSON.
-  // TODO 4: покажите результат через showResult, обработайте исключение try/catch.
-  statusText.textContent = "Допишите обработчик GET в app.js";
+  try {
+    const response = await fetch(endpoint.value);
+    const extra =
+      "GET " +
+      endpoint.value +
+      " · response.ok=" +
+      response.ok +
+      " · redirected=" +
+      response.redirected;
+    const payload =
+      response.status === 204 ? "(пустое тело, 204 No Content)" : await response.json();
+    showResult(response.status, payload, response.ok, extra);
+  } catch (error) {
+    showResult("Сеть", { error: error.message }, false, "GET " + endpoint.value);
+  }
 });
 
 postButton.addEventListener("click", async () => {
-  // TODO 5: выполните POST /api/items с JSON {name: itemName.value}.
-  // Используйте method, headers и body: JSON.stringify(...).
-  // TODO 6: покажите 201 при успехе и 400 при ошибке.
-  statusText.textContent = "Допишите обработчик POST в app.js";
+  try {
+    const response = await fetch("/api/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: itemName.value }),
+    });
+    const payload = await response.json();
+    showResult(
+      response.status,
+      payload,
+      response.ok,
+      "POST /api/items · name=\"" + itemName.value + "\" · response.ok=" + response.ok,
+    );
+  } catch (error) {
+    showResult("Сеть", { error: error.message }, false, "POST /api/items");
+  }
 });
