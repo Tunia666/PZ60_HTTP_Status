@@ -17,17 +17,26 @@ function showResult(status, payload, ok, extra = "") {
   requestInfo.textContent = extra;
 }
 
-getButton.addEventListener("click", async () => {
-  // TODO 1: выполните fetch(endpoint.value) и получите объект Response.
-  // TODO 2: проверьте response.ok, status и redirected.
-  // TODO 3: для 204 не вызывайте response.json(); для остальных прочитайте JSON.
-  // TODO 4: покажите результат через showResult, обработайте исключение try/catch.
-  statusText.textContent = "Допишите обработчик GET в app.js";
-});
+async function request(url, options = {}) {
+  getButton.disabled = postButton.disabled = true;
+  statusText.textContent = "Загрузка…";
+  try {
+    const response = await fetch(url, options);
+    const payload = response.status === 204 ? "Тело ответа отсутствует." : await response.json();
+    const method = options.method || "GET";
+    showResult(response.status, payload, response.ok,
+      `${method} ${url} · redirected: ${response.redirected} · ${response.url}`);
+  } catch (error) {
+    showResult("Сеть", error.message, false, "Запрос или чтение ответа не удалось.");
+    statusText.textContent = "Ошибка запроса или чтения ответа";
+  } finally {
+    getButton.disabled = postButton.disabled = false;
+  }
+}
 
-postButton.addEventListener("click", async () => {
-  // TODO 5: выполните POST /api/items с JSON {name: itemName.value}.
-  // Используйте method, headers и body: JSON.stringify(...).
-  // TODO 6: покажите 201 при успехе и 400 при ошибке.
-  statusText.textContent = "Допишите обработчик POST в app.js";
-});
+getButton.addEventListener("click", () => request(endpoint.value));
+postButton.addEventListener("click", () => request("/api/items", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: itemName.value }),
+}));
